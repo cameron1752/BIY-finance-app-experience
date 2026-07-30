@@ -2,17 +2,15 @@ import { useState } from 'react'
 import './App.css'
 import MenuAppBar from './components/MenuAppBar.jsx'
 import { ThemeProvider, createTheme } from '@mui/material/styles';
-import { Card, CardContent, Typography, Grid, Box } from '@mui/material';
 import Container from '@mui/material/Container';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import { DataGrid } from '@mui/x-data-grid';
+
+import QwikCard from './components/QwikCard.jsx';
+import Grid from '@mui/material/Grid';
+import { Typography } from '@mui/material';
+import Box from '@mui/material/Box';
+import QwikDataGrid from './components/QwikDataGrid.jsx';
 
 const theme = createTheme({
   palette: {
@@ -50,7 +48,7 @@ const columns = [
 ]
 
 
-const paginationModel = { page: 0, pageSize: 5 };
+
 function TabPanel({ children, value, index, ...other }) {
   return (
     <div
@@ -81,10 +79,10 @@ function App() {
   };
 
   const cards = [
-    { id: 1, title: 'Plants', description: 'Plants are essential for all life.' },
-    { id: 2, title: 'Animals', description: 'Animals are a part of nature.' },
-    { id: 3, title: 'Humans', description: 'Humans depend on plants and animals for survival.' },
-    { id: 4, title: 'Aliens', description: 'Aliens are a hypothetical part of the universe.' },
+    { id: 1, title: 'Current Balance', description: 'Plants are essential for all life.' },
+    { id: 2, title: 'Pending Balance', description: 'Animals are a part of nature.' },
+    { id: 3, title: 'Bills Remaining', description: 'Humans depend on plants and animals for survival.' },
+    { id: 4, title: 'Bills Paid', description: 'Aliens are a hypothetical part of the universe.' },
   ];
 
   return (
@@ -98,12 +96,7 @@ function App() {
             {/* quick at a glance cards */}
             {cards.map((item) => (
               <Grid key={item.id} size={{ xs: 12, sm: 6, md: 3 }} sx={{ display: 'flex' }}>
-                <Card sx={{ display: 'flex', flexDirection: 'column', width: '100%', minHeight: 180 }}>
-                  <CardContent sx={{ flexGrow: 1, color: 'rgba(0, 0, 0, 0.87)' }}>
-                    <Typography variant="h5">{item.title}</Typography>
-                    <Typography variant="body2">{item.description}</Typography>
-                  </CardContent>
-                </Card>
+                <QwikCard title={item.title} body={item.description} />
               </Grid>
             ))}
           </Grid>
@@ -119,69 +112,64 @@ function App() {
               '& .MuiTab-root': { color: 'white' },
               '& .Mui-selected': { color: 'light-blue' },
             }}>
-              <Tab label="Item One" {...a11yProps(0)} />
-              <Tab label="Item Two" {...a11yProps(1)} />
-              <Tab label="Item Three" {...a11yProps(2)} />
+              <Tab label="Transactions" {...a11yProps(0)} />
+              <Tab label="Bills" {...a11yProps(1)} />
+              <Tab label="Income" {...a11yProps(2)} />
+              <Tab label="Settings" {...a11yProps(2)} />
             </Tabs>
 
             <TabPanel value={value} index={0}>
               <Grid container spacing={2} sx={{ padding: 3 }}>
                 {/* at a glance for selected transaction */}
                 <Grid key={1} size={{ xs: 12, sm: 6, md: 3 }} sx={{ display: 'flex' }}>
-                  <Card sx={{ display: 'flex', flexDirection: 'column', width: '100%', minHeight: 180 }}>
-                    <CardContent sx={{ flexGrow: 1, color: 'rgba(0, 0, 0, 0.87)' }}>
-                      <Typography variant="h5">{selectedRowData.map((row) => (
-                        <Typography key={row.id}>{row.name}</Typography>
-                      ))}</Typography>
-                      <Typography variant="body2">{selectedRowData.map((row) => (
-                        <Typography key={row.id}>{row.calories}</Typography>
-                      ))}</Typography>
-                    </CardContent>
-                  </Card>
+                  <QwikCard title={selectedRowData.map((row) => (
+                    <Typography key={row.id}>{row.name}</Typography>
+                  ))} body={selectedRowData.map((row) => (
+                    <Typography key={row.id}>{row.calories}</Typography>
+                  ))} />
                 </Grid>
                 {/* table */}
                 <Grid key={2} size={{ xs: 36, sm: 18, md: 9 }} sx={{ display: 'flex' }}>
-                  <DataGrid
-                    rows={rows}
-                    columns={columns}
-                    initialState={{ pagination: { paginationModel } }}
-                    pageSizeOptions={[5, 10]}
-                    checkboxSelection
-                    onRowSelectionModelChange={(newSelection) => {
-                      const idsArray = Array.from(newSelection.ids ?? newSelection);
-                      setSelectedRows(idsArray);
-                    }}
-                    sx={{ border: 0 }}
-                  />
+                  <QwikDataGrid rows={rows} columns={columns} onSelectionChange={setSelectedRows} />
                 </Grid>
               </Grid>
             </TabPanel>
 
             <TabPanel value={value} index={1}>
-              <Typography>This is the content for Item Two, testing the data grid. </Typography>
-              <DataGrid
-                rows={rows}
-                columns={columns}
-                initialState={{ pagination: { paginationModel } }}
-                pageSizeOptions={[5, 10]}
-                checkboxSelection
-                onRowSelectionModelChange={(newSelection) => {
-                  const idsArray = Array.from(newSelection.ids ?? newSelection);
-                  setSelectedRows(idsArray);
-                }}
-                sx={{ border: 0 }}
-              />
-
-              <Box sx={{ mt: 2 }}>
-                <Typography variant="h6">Selected:</Typography>
-                {selectedRowData.map((row) => (
-                  <Typography key={row.id}>{row.name}</Typography>
-                ))}
-              </Box>
-
+              <Grid container spacing={2} sx={{ padding: 3 }}>
+                {/* at a glance for selected transaction */}
+                <Grid key={1} size={{ xs: 12, sm: 6, md: 3 }} sx={{ display: 'flex' }}>
+                  <QwikCard title={selectedRowData.map((row) => (
+                    <Typography key={row.id}>{row.name}</Typography>
+                  ))} body={selectedRowData.map((row) => (
+                    <Typography key={row.id}>{row.calories}</Typography>
+                  ))} />
+                </Grid>
+                {/* table */}
+                <Grid key={2} size={{ xs: 36, sm: 18, md: 9 }} sx={{ display: 'flex' }}>
+                  <QwikDataGrid rows={rows} columns={columns} onSelectionChange={setSelectedRows} />
+                </Grid>
+              </Grid>
             </TabPanel>
             <TabPanel value={value} index={2}>
-              <Typography>This is the content for Item Three.</Typography>
+              <Grid container spacing={2} sx={{ padding: 3 }}>
+                {/* at a glance for selected transaction */}
+                <Grid key={1} size={{ xs: 12, sm: 6, md: 3 }} sx={{ display: 'flex' }}>
+                  <QwikCard title={selectedRowData.map((row) => (
+                    <Typography key={row.id}>{row.name}</Typography>
+                  ))} body={selectedRowData.map((row) => (
+                    <Typography key={row.id}>{row.calories}</Typography>
+                  ))} />
+                </Grid>
+                {/* table */}
+                <Grid key={2} size={{ xs: 36, sm: 18, md: 9 }} sx={{ display: 'flex' }}>
+                  <QwikDataGrid rows={rows} columns={columns} onSelectionChange={setSelectedRows} />
+                </Grid>
+              </Grid>
+            </TabPanel>
+            <TabPanel value={value} index={3}>
+              <QwikDataGrid rows={rows} columns={columns} onSelectionChange={setSelectedRows} />
+
             </TabPanel>
           </Grid>
         </Container>
