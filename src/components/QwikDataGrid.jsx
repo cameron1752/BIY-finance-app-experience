@@ -20,6 +20,6 @@ export default function DessertDataGrid({ rows, columns, onSelectionChange }) {
             pageSizeOptions={[5, 10]}
             checkboxSelection
             onRowSelectionModelChange={handleSelectionChange}
-            sx={{ border: 0 }}
+            sx={{ border: 0 , color: 'rgba(0, 0, 0, 0.87)' }}
         />)
 }
