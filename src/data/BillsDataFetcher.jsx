@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { generateTraceId } from '../util/TraceIdGenerater.jsx';
 
-function DataFetcher() {
+function BillsDataFetcher() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -10,7 +10,7 @@ function DataFetcher() {
     // Define the async function inside the effect
     const fetchData = async () => {
       try {
-        const response = await fetch('http://localhost:8080/v1/transactions', {
+        const response = await fetch('http://localhost:8080/v1/bills', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -40,4 +40,4 @@ function DataFetcher() {
   return {data, loading, error};
 }
 
-export default DataFetcher;
+export default BillsDataFetcher;

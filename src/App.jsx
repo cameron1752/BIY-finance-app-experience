@@ -11,7 +11,9 @@ import Grid from '@mui/material/Grid';
 import { Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import QwikDataGrid from './components/QwikDataGrid.jsx';
-import DataFetcher from './data/DataFetcher.jsx';
+import TransactionDataFetcher from './data/TransactionDataFetcher.jsx';
+import BillsDataFetcher from './data/BillsDataFetcher.jsx';
+import IncomeDataFetcher from './data/IncomeDataFetcher.jsx';
 
 const theme = createTheme({
   palette: {
@@ -45,12 +47,89 @@ function TabPanel({ children, value, index, ...other }) {
   );
 }
 
+function getPendingBills(billsData) {
+    let totalPending = 0;
+
+    billsData.forEach(bill => {
+        if (bill.pending === true) {
+            totalPending += bill.amount;
+        }
+    });
+    return '$' +totalPending;
+}
+
+function getPaidBills(billsData){
+    let totalPaid = 0;
+
+    billsData.forEach(bill => {
+        if (bill.pending === false) {
+            totalPaid += bill.amount;
+        }
+    });
+
+    return '$' + totalPaid;
+}
+
+function getCurrentBalance(transactionData, billsData, incomeData) {
+    let totalIncome = 0;
+    let totalBills = 0;
+    let totalTransactions = 0;
+
+    incomeData.forEach(income => {
+      if (income.pending === false) {
+        totalIncome += income.amount;
+      }
+    });
+
+    billsData.forEach(bill => {
+      if (bill.pending === false) {
+        totalBills += bill.amount;
+      }
+    });
+
+    transactionData.forEach(transaction => {
+      if (transaction.pending === false) {
+        totalTransactions += transaction.amount;
+      }
+    });
+
+    const currentBalance = totalIncome - (totalBills + totalTransactions);
+    return '$' + currentBalance;
+}
+
+function getPendingBalance(transactionData, billsData, incomeData) {
+    let totalIncome = 0;
+    let totalBills = 0;
+    let totalTransactions = 0;
+
+    incomeData.forEach(income => {
+      if (income.pending === false) {
+        totalIncome += income.amount;
+      }
+    });
+
+        billsData.forEach(bill => {
+        totalBills += bill.amount;
+    });
+
+    transactionData.forEach(transaction => {
+        totalTransactions += transaction.amount;
+    });
+
+    const pendingBalance = totalIncome - (totalBills + totalTransactions);
+    return '$' + pendingBalance;
+}
+
 function App() {
   const [value, setValue] = useState(0)
   const [selectedRows, setSelectedRows] = useState([]);
 
-  // 1. Call your data fetcher hook
-  const { data: transactionRows = [], loading, error } = DataFetcher();
+  // transactions call
+  const { data: transactionRows = [], loading, error } = TransactionDataFetcher();
+  // bills call
+  const { data: billsRows = [], loading: billsLoading, error: billsError } = BillsDataFetcher();
+  // income call
+  const { data: incomeRows = [], loading: incomeLoading, error: incomeError } = IncomeDataFetcher();
 
   // 2. Point selected row filtering directly to your live API array state
   const selectedRowData = transactionRows.filter((row) => selectedRows.includes(row.id));
@@ -60,10 +139,10 @@ function App() {
   };
 
   const cards = [
-    { id: 1, title: 'Current Balance', description: 'Plants are essential for all life.' },
-    { id: 2, title: 'Pending Balance', description: 'Animals are a part of nature.' },
-    { id: 3, title: 'Bills Remaining', description: 'Humans depend on plants and animals for survival.' },
-    { id: 4, title: 'Bills Paid', description: 'Aliens are a hypothetical part of the universe.' },
+    { id: 1, title: 'Current Balance', description: getCurrentBalance(transactionRows, billsRows, incomeRows) },
+    { id: 2, title: 'Pending Balance', description: getPendingBalance(transactionRows, billsRows, incomeRows) },
+    { id: 3, title: 'Bills Remaining', description: getPendingBills(billsRows) },
+    { id: 4, title: 'Bills Paid', description: getPaidBills(billsRows) },
   ];
 
   return (
@@ -121,7 +200,7 @@ function App() {
                 </Grid>
                 <Grid key={2} size={{ xs: 36, sm: 18, md: 9 }} sx={{ display: 'flex' }}>
                   {loading ? <p>Loading data...</p> : (
-                    <QwikDataGrid rows={transactionRows} columns={columns} onSelectionChange={setSelectedRows} />
+                    <QwikDataGrid rows={billsRows} columns={columns} onSelectionChange={setSelectedRows} />
                   )}
                 </Grid>
               </Grid>
@@ -138,7 +217,7 @@ function App() {
                 </Grid>
                 <Grid key={2} size={{ xs: 36, sm: 18, md: 9 }} sx={{ display: 'flex' }}>
                   {loading ? <p>Loading data...</p> : (
-                    <QwikDataGrid rows={transactionRows} columns={columns} onSelectionChange={setSelectedRows} />
+                    <QwikDataGrid rows={incomeRows} columns={columns} onSelectionChange={setSelectedRows} />
                   )}
                 </Grid>
               </Grid>
