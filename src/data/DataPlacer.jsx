@@ -1,6 +1,6 @@
 import { generateTraceId } from '../util/TraceIdGenerater.jsx';
 
-async function postTransaction(draftRow, currentTab) {
+async function postTransaction(draftRow, currentTab, onSuccessCallBack = null) {
     console.log('Posting transaction:', draftRow);
     draftRow.accountId = '2038010339'; // Add accountId to the draftRow
     draftRow.id = "";
@@ -40,6 +40,10 @@ async function postTransaction(draftRow, currentTab) {
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
+
+  if (onSuccessCallBack) {
+        await onSuccessCallBack(); 
+    }
 
   return response.json();
 }
