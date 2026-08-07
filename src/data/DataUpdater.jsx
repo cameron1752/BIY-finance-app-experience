@@ -32,7 +32,7 @@ async function patchTransaction(draftRow, currentTab, onSuccessCallBack = null) 
             'traceId': generateTraceId(),
             'accountId': '2038010339',
         },
-        body: JSON.stringify(draftRow)
+        body: JSON.stringify([draftRow])
     });
 
     if (!response.ok) {

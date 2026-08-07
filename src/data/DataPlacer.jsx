@@ -26,7 +26,6 @@ async function postTransaction(draftRow, currentTab, onSuccessCallBack = null) {
 
     console.log('Draft row after adding accountId, id, and type:', draftRow);
 
-    // 2. Add the signal directly into the fetch options object 👈
     const response = await fetch('http://localhost:8080/v1/' + endpoint, {
     method: 'POST',
     headers: {
@@ -34,7 +33,7 @@ async function postTransaction(draftRow, currentTab, onSuccessCallBack = null) {
       'traceId': generateTraceId(),
       'accountId': '2038010339',
     },
-    body: JSON.stringify(draftRow),
+    body: JSON.stringify([draftRow]),
   });
 
   if (!response.ok) {
