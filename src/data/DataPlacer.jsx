@@ -1,6 +1,6 @@
 import { generateTraceId } from '../util/TraceIdGenerater.jsx';
 
-async function postTransaction(draftRow, currentTab) {
+async function postTransaction(draftRow, currentTab, onSuccessCallBack = null) {
     console.log('Posting transaction:', draftRow);
     draftRow.accountId = '2038010339'; // Add accountId to the draftRow
     draftRow.id = "";
@@ -26,7 +26,6 @@ async function postTransaction(draftRow, currentTab) {
 
     console.log('Draft row after adding accountId, id, and type:', draftRow);
 
-    // 2. Add the signal directly into the fetch options object 👈
     const response = await fetch('http://localhost:8080/v1/' + endpoint, {
     method: 'POST',
     headers: {
@@ -34,12 +33,16 @@ async function postTransaction(draftRow, currentTab) {
       'traceId': generateTraceId(),
       'accountId': '2038010339',
     },
-    body: JSON.stringify(draftRow),
+    body: JSON.stringify([draftRow]),
   });
 
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
+
+  if (onSuccessCallBack) {
+        await onSuccessCallBack(); 
+    }
 
   return response.json();
 }

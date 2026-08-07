@@ -2,6 +2,7 @@ import React, { useRef, useState, useMemo, useCallback } from 'react';
 import { DataGrid } from '@mui/x-data-grid';
 import postTransaction from '../data/DataPlacer.jsx';
 import patchTransaction from '../data/DataUpdater.jsx';
+import { useGlobalData } from '../data/DataContext.jsx';
 
 function normalizeSelection(newSelection) {
     return Array.from(newSelection.ids ?? newSelection);
@@ -47,20 +48,16 @@ function createEmptyDraft() {
         isPlaceholder: true,
     };
 }
-const handleSave = async (draftRow, currentTab, abortControllerRef) => {
-
-    // 1. If an API request is already running, cancel it instantly! 
+const handleSave = async (draftRow, currentTab, abortControllerRef, onSuccessCallBack) => {
     if (abortControllerRef.current) {
         abortControllerRef.current.abort();
     }
 
-    // 2. Create a fresh controller instance for this new click
     const controller = new AbortController();
     abortControllerRef.current = controller;
 
     try {
-        // 3. Pass the signal down into your helper function
-        const result = await patchTransaction(draftRow, currentTab, controller.signal);
+        const result = await patchTransaction(draftRow, currentTab, onSuccessCallBack);
         console.log('Success:', result);
     } catch (error) {
         if (error.name === 'AbortError') {
@@ -77,12 +74,21 @@ const handleSave = async (draftRow, currentTab, abortControllerRef) => {
 };
 
 export default function DessertDataGrid({ rows: initialRows, columns, onSelectionChange, currentTab }) {
-
+    const { refreshAllData } = useGlobalData();
     const abortControllerRef = useRef(null); // Holds our controller reference
+
+    // state for the grid rows
     const [gridRows, setGridRows] = useState(initialRows || []);
+    // state for the drafts
     const [draftRow, setDraftRow] = useState(createEmptyDraft());
     // tracks rows the user has changed but not yet saved to the backend
     const [dirtyRowIds, setDirtyRowIds] = useState(new Set());
+
+    React.useEffect(() => {
+    if (initialRows) {
+        setGridRows(initialRows);
+    }
+}, [initialRows]);
 
     const handleSelectionChange = (newSelection) => {
         onSelectionChange(normalizeSelection(newSelection));
@@ -105,30 +111,32 @@ export default function DessertDataGrid({ rows: initialRows, columns, onSelectio
         );
         if (!hasContent) return;
 
-        postTransaction(draftRow, currentTab);
+        postTransaction(draftRow, currentTab, refreshAllData);
 
         setGridRows((prev) => [...prev, { ...draftRow, id: String(Date.now()), isPlaceholder: false }]);
         setDraftRow(createEmptyDraft());
-    }, [draftRow, currentTab]);
+    }, [draftRow, currentTab, refreshAllData]);
 
-    const commitEdit = useCallback((rowId) => {
-        setGridRows((currentRows) => {
-            const editedRow = currentRows.find((row) => row.id === rowId);
-            if (editedRow) {
+    const commitEdit = useCallback(async (rowId) => {
+        const editedRow = gridRows.find((row) => row.id === rowId);
 
-                handleSave(editedRow, currentTab, abortControllerRef);
+        if (editedRow) {
+            try {
+                await handleSave(editedRow, currentTab, abortControllerRef, refreshAllData);
+                console.log("Database updated and global refresh broadcasted successfully.");
+            } catch (error) {
+                console.error("Failed to commit edit:", error);
             }
-            return currentRows;
-        });
+        }
 
         setDirtyRowIds((prev) => {
             const next = new Set(prev);
             next.delete(rowId);
             return next;
         });
-    }, [currentTab]);
 
-    // single entry point passed to GridTextInput — routes to draft vs. edit commit
+    }, [currentTab, gridRows, refreshAllData]);
+
     const handleCommit = useCallback((rowId) => {
         if (rowId === 'PLACEHOLDER') {
             commitDraft();
