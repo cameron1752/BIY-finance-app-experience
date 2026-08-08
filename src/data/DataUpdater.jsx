@@ -29,9 +29,9 @@ async function patchTransaction(draftRow, currentTab, onSuccessCallBack = null) 
         method: 'PATCH',
         headers: {
             'Content-Type': 'application/json',
-            'traceId': generateTraceId(),
-            'accountId': '2038010339',
+            'traceId': generateTraceId()
         },
+        credentials: 'include',
         body: JSON.stringify([draftRow])
     });
 

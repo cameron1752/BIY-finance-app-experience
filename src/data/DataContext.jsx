@@ -15,22 +15,22 @@ export function DataProvider({ children }) {
                 fetch('http://localhost:8080/v1/transactions', {
                     headers: {
                         'Content-Type': 'application/json',
-                        'traceId': generateTraceId(),
-                        'accountId': '2038010339',
-                    }
+                        'traceId': generateTraceId()
+                    },
+                    credentials: 'include', // Include credentials for session management
                 }),
                 fetch('http://localhost:8080/v1/bills', {
                     headers: {
                         'Content-Type': 'application/json',
-                        'traceId': generateTraceId(),
-                        'accountId': '2038010339',
-                    }
+                        'traceId': generateTraceId()
+                    },
+                    credentials: 'include',
                 }),fetch('http://localhost:8080/v1/incomes', {
                     headers: {
                         'Content-Type': 'application/json',
-                        'traceId': generateTraceId(),
-                        'accountId': '2038010339',
-                    }
+                        'traceId': generateTraceId()
+                    },
+                    credentials: 'include',
                 })
             ]);
 
