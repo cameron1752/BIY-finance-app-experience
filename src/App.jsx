@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 import MenuAppBar from './components/MenuAppBar.jsx'
 import { ThemeProvider, createTheme } from '@mui/material/styles';
@@ -12,6 +12,7 @@ import { Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import QwikDataGrid from './components/QwikDataGrid.jsx';
 import { getCurrentBalance, getPendingBalance, getPendingBills, getPaidBills, getSumByCategory } from './util/HelperFunctions.jsx';
+import Landing from './landing.jsx';
 
 const theme = createTheme({
   palette: {
@@ -67,78 +68,115 @@ function Innards() {
   ];
 
   return (
-      <ThemeProvider theme={theme}>
-        <div className="App">
-          <Container maxWidth="lg">
-            <MenuAppBar />
-            <Grid container spacing={2} sx={{ padding: 3 }}>
-              {cards.map((item) => (
-                <Grid key={item.id} size={{ xs: 12, sm: 6, md: 2 }} sx={{ display: 'flex' }}>
-                  <QwikCard title={item.title} body={item.description} />
+    <ThemeProvider theme={theme}>
+      <div className="App">
+        <Container maxWidth="lg">
+          <MenuAppBar />
+          <Grid container spacing={2} sx={{ padding: 3 }}>
+            {cards.map((item) => (
+              <Grid key={item.id} size={{ xs: 12, sm: 6, md: 2 }} sx={{ display: 'flex' }}>
+                <QwikCard title={item.title} body={item.description} />
+              </Grid>
+            ))}
+          </Grid>
+        </Container>
+
+        <Container maxWidth="lg">
+          <Grid container spacing={2} sx={{ padding: 3 }}>
+            <Tabs value={value} onChange={handleChange} aria-label="basic tabs example" sx={{
+              '& .MuiTab-root': { color: 'white' },
+              '& .Mui-selected': { color: 'light-blue' },
+            }}>
+              <Tab label="Transactions" {...a11yProps(0)} />
+              <Tab label="Bills" {...a11yProps(1)} />
+              <Tab label="Income" {...a11yProps(2)} />
+              <Tab label="Settings" {...a11yProps(3)} /> {/* Fixed index mapping issue */}
+            </Tabs>
+
+            {/* Tab 0: Transactions */}
+            <TabPanel value={value} index={0}>
+              <Grid container spacing={2} sx={{ padding: 3 }}>
+                <Grid key={2} size={{ xs: 36, sm: 18, md: 12 }} sx={{ display: 'flex' }}>
+                  {(
+                    <QwikDataGrid rows={transactionRows} columns={columns} onSelectionChange={setSelectedRows} currentTab={value} />
+                  )}
                 </Grid>
-              ))}
-            </Grid>
-          </Container>
-
-          <Container maxWidth="lg">
-            <Grid container spacing={2} sx={{ padding: 3 }}>
-              <Tabs value={value} onChange={handleChange} aria-label="basic tabs example" sx={{
-                '& .MuiTab-root': { color: 'white' },
-                '& .Mui-selected': { color: 'light-blue' },
-              }}>
-                <Tab label="Transactions" {...a11yProps(0)} />
-                <Tab label="Bills" {...a11yProps(1)} />
-                <Tab label="Income" {...a11yProps(2)} />
-                <Tab label="Settings" {...a11yProps(3)} /> {/* Fixed index mapping issue */}
-              </Tabs>
-
-              {/* Tab 0: Transactions */}
-              <TabPanel value={value} index={0}>
-                <Grid container spacing={2} sx={{ padding: 3 }}>
-                  <Grid key={2} size={{ xs: 36, sm: 18, md: 12 }} sx={{ display: 'flex' }}>
+              </Grid>
+            </TabPanel>
+            <TabPanel value={value} index={1}>
+              <Grid container spacing={2} sx={{ padding: 3 }}>
+                <Grid key={2} size={{ xs: 36, sm: 18, md: 12 }} sx={{ display: 'flex' }}>
+                  <Box sx={{ width: '100%', height: 400 }}>
                     {(
-                      <QwikDataGrid rows={transactionRows} columns={columns} onSelectionChange={setSelectedRows} currentTab={value} />
+                      <QwikDataGrid rows={billsRows} columns={columns} onSelectionChange={setSelectedBillRows} currentTab={value} />
                     )}
-                  </Grid>
+                  </Box>
                 </Grid>
-              </TabPanel>
-              <TabPanel value={value} index={1}>
-                <Grid container spacing={2} sx={{ padding: 3 }}>
-                  <Grid key={2} size={{ xs: 36, sm: 18, md: 12 }} sx={{ display: 'flex' }}>
-                    <Box sx={{ width: '100%', height: 400 }}>
-                      {(
-                        <QwikDataGrid rows={billsRows} columns={columns} onSelectionChange={setSelectedBillRows} currentTab={value} />
-                      )}
-                    </Box>
-                  </Grid>
-                </Grid>
-              </TabPanel>
+              </Grid>
+            </TabPanel>
 
-              {/* Tab 2: Income */}
-              <TabPanel value={value} index={2}>
-                <Grid container spacing={2} sx={{ padding: 3 }}>
-                  <Grid key={2} size={{ xs: 36, sm: 18, md: 12 }} sx={{ display: 'flex' }}>
-                    {(
-                      <QwikDataGrid rows={incomeRows} columns={columns} onSelectionChange={setSelectedIncomeRows} currentTab={value} />
-                    )}
-                  </Grid>
+            {/* Tab 2: Income */}
+            <TabPanel value={value} index={2}>
+              <Grid container spacing={2} sx={{ padding: 3 }}>
+                <Grid key={2} size={{ xs: 36, sm: 18, md: 12 }} sx={{ display: 'flex' }}>
+                  {(
+                    <QwikDataGrid rows={incomeRows} columns={columns} onSelectionChange={setSelectedIncomeRows} currentTab={value} />
+                  )}
                 </Grid>
-              </TabPanel>
+              </Grid>
+            </TabPanel>
 
-              {/* Tab 3: Settings */}
-              <TabPanel value={value} index={3}>
-                {(
-                  <QwikDataGrid rows={transactionRows} columns={columns} onSelectionChange={setSelectedRows} currentTab={value} />
-                )}
-              </TabPanel>
-            </Grid>
-          </Container>
-        </div>
-      </ThemeProvider>
+            {/* Tab 3: Settings */}
+            <TabPanel value={value} index={3}>
+              {(
+                <QwikDataGrid rows={transactionRows} columns={columns} onSelectionChange={setSelectedRows} currentTab={value} />
+              )}
+            </TabPanel>
+          </Grid>
+        </Container>
+      </div>
+    </ThemeProvider>
   )
 }
 
-function App(){
+function App() {
+  const [user, setUser] = useState(null);
+
+useEffect(() => {
+  fetch("http://localhost:8080/api/me", {
+    credentials: "include"
+  })
+    .then(response => {
+      console.log("Response status:", response.status);
+      console.log("Content-Type:", response.headers.get("content-type"));
+
+      if (!response.ok) {
+        throw new Error("Not logged in");
+      }
+
+      return response.text();
+    })
+    .then(text => {
+      console.log("Raw response:", text);
+
+      const data = JSON.parse(text);
+      console.log("User object:", data);
+
+      setUser(data);
+    })
+    .catch(error => {
+      console.error("Auth error:", error);
+      setUser(null);
+    });
+}, []);
+
+  if (!user) {
+    console.log("User is not logged in");
+    return (
+      <Landing />
+    );
+  }
+
   return (
     <DataProvider>
       <Innards />

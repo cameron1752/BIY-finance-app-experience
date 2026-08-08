@@ -7,15 +7,15 @@ async function postTransaction(draftRow, currentTab, onSuccessCallBack = null) {
     let endpoint = "";
 
     switch (currentTab) {
-        case 0: 
+        case 0:
             draftRow.type = 'transaction';
             endpoint = "transactions";
             break;
-        case 1: 
+        case 1:
             draftRow.type = 'bill';
             endpoint = "bills";
             break;
-        case 2: 
+        case 2:
             draftRow.type = 'income';
             endpoint = "incomes";
             break;
@@ -27,24 +27,24 @@ async function postTransaction(draftRow, currentTab, onSuccessCallBack = null) {
     console.log('Draft row after adding accountId, id, and type:', draftRow);
 
     const response = await fetch('http://localhost:8080/v1/' + endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'traceId': generateTraceId(),
-      'accountId': '2038010339',
-    },
-    body: JSON.stringify([draftRow]),
-  });
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'traceId': generateTraceId()
+        },
+        credentials: 'include',
+        body: JSON.stringify([draftRow]),
+    });
 
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-
-  if (onSuccessCallBack) {
-        await onSuccessCallBack(); 
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-  return response.json();
+    if (onSuccessCallBack) {
+        await onSuccessCallBack();
+    }
+
+    return response.json();
 }
 
 export default postTransaction;
