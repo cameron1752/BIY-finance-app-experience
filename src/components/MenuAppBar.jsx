@@ -8,29 +8,18 @@ import AccountCircle from '@mui/icons-material/AccountCircle';
 import FormGroup from '@mui/material/FormGroup';
 import MenuItem from '@mui/material/MenuItem';
 import Menu from '@mui/material/Menu';
+import { useAuth } from "../data/AuthContext.jsx";
+import Avatar from '@mui/material/Avatar';
 
 export default function MenuAppBar() {
   const [auth, setAuth] = React.useState(true);
   const [anchorEl, setAnchorEl] = React.useState(null);
+  const {user, logout} = useAuth();
 
   const handleMenu = (event) => setAnchorEl(event.currentTarget);
   const handleClose = () => setAnchorEl(null);
 
-  // call to logout
-  const logout = async () => {
-    try {
-        const response = await fetch("http://localhost:8080/logout", {
-            method: "POST",
-            credentials: "include"
-        });
-
-        if (response.ok) {
-            window.location.href = "/";
-        }
-    } catch (error) {
-        console.error("Logout failed:", error);
-    }
-};
+    console.log("CURRENT USER:", user);
 
   return (
     <Box sx={{ flexGrow: 1 }}>
@@ -39,7 +28,7 @@ export default function MenuAppBar() {
       <AppBar position="static">
         <Toolbar>
           <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            BIY Finance App
+            {user?.name}'s Finance App
           </Typography>
           {auth && (
             <div>
@@ -50,8 +39,9 @@ export default function MenuAppBar() {
                 aria-haspopup="true"
                 onClick={handleMenu}
                 color="inherit"
+                
               >
-                <AccountCircle />
+                <Avatar alt={user?.name} src={user?.avatarUrl} />
               </IconButton>
               <Menu
                 id="menu-appbar"
@@ -67,7 +57,7 @@ export default function MenuAppBar() {
                 <MenuItem 
                 sx={{ color: 'rgba(0, 0, 0, 0.87)' }} onClick={handleClose}>My account</MenuItem>
                 <MenuItem 
-                sx={{ color: 'rgba(0, 0, 0, 0.87)' }} onClick={logout}>Logout</MenuItem>
+                sx={{ color: 'rgba(0, 0, 0, 0.87)' }} onClick={async () => await logout()}>Logout</MenuItem>
               </Menu>
             </div>
           )}
