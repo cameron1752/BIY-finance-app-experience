@@ -4,10 +4,7 @@ import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
-import MenuIcon from '@mui/icons-material/Menu';
 import AccountCircle from '@mui/icons-material/AccountCircle';
-import Switch from '@mui/material/Switch';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
 import MenuItem from '@mui/material/MenuItem';
 import Menu from '@mui/material/Menu';
@@ -19,33 +16,30 @@ export default function MenuAppBar() {
   const handleMenu = (event) => setAnchorEl(event.currentTarget);
   const handleClose = () => setAnchorEl(null);
 
+  // call to logout
+  const logout = async () => {
+    try {
+        const response = await fetch("http://localhost:8080/logout", {
+            method: "POST",
+            credentials: "include"
+        });
+
+        if (response.ok) {
+            window.location.href = "/";
+        }
+    } catch (error) {
+        console.error("Logout failed:", error);
+    }
+};
+
   return (
     <Box sx={{ flexGrow: 1 }}>
       <FormGroup>
-        <FormControlLabel
-          control={
-            <Switch
-              checked={auth}
-              onChange={(event) => setAuth(event.target.checked)}
-              aria-label="login switch"
-            />
-          }
-          label={auth ? 'Logout' : 'Login'}
-        />
       </FormGroup>
       <AppBar position="static">
         <Toolbar>
-          <IconButton
-            size="large"
-            edge="start"
-            color="inherit"
-            aria-label="menu"
-            sx={{ mr: 2 }}
-          >
-            <MenuIcon />
-          </IconButton>
           <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Photos
+            BIY Finance App
           </Typography>
           {auth && (
             <div>
@@ -68,8 +62,12 @@ export default function MenuAppBar() {
                 open={Boolean(anchorEl)}
                 onClose={handleClose}
               >
-                <MenuItem onClick={handleClose}>Profile</MenuItem>
-                <MenuItem onClick={handleClose}>My account</MenuItem>
+                <MenuItem 
+                sx={{ color: 'rgba(0, 0, 0, 0.87)' }} onClick={handleClose}>Profile</MenuItem>
+                <MenuItem 
+                sx={{ color: 'rgba(0, 0, 0, 0.87)' }} onClick={handleClose}>My account</MenuItem>
+                <MenuItem 
+                sx={{ color: 'rgba(0, 0, 0, 0.87)' }} onClick={logout}>Logout</MenuItem>
               </Menu>
             </div>
           )}

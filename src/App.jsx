@@ -11,7 +11,7 @@ import Grid from '@mui/material/Grid';
 import { Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import QwikDataGrid from './components/QwikDataGrid.jsx';
-import { getCurrentBalance, getPendingBalance, getPendingBills, getPaidBills, getSumByCategory } from './util/HelperFunctions.jsx';
+import { getCurrentBalance, getPendingBalance, getPendingBills, getPaidBills, getSumByType } from './util/HelperFunctions.jsx';
 import Landing from './landing.jsx';
 
 const theme = createTheme({
@@ -26,6 +26,8 @@ function a11yProps(index) {
     'aria-controls': `simple-tabpanel-${index}`,
   };
 }
+
+
 
 const columns = [
   { field: 'description', headerName: 'Description', width: 250 },
@@ -63,8 +65,8 @@ function Innards() {
     { id: 2, title: 'Pending Balance', description: getPendingBalance(transactionRows, billsRows, incomeRows) },
     { id: 3, title: 'Bills Remaining', description: getPendingBills(billsRows) },
     { id: 4, title: 'Bills Paid', description: getPaidBills(billsRows) },
-    { id: 5, title: 'Total Income', description: getSumByCategory(incomeRows, 'Income') },
-    { id: 6, title: 'Total Bills', description: getSumByCategory(billsRows, 'Bill') },
+    { id: 5, title: 'Total Income', description: getSumByType(incomeRows, 'income') },
+    { id: 6, title: 'Total Bills', description: getSumByType(billsRows, 'bill') },
   ];
 
   return (

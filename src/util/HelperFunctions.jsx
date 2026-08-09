@@ -83,3 +83,16 @@ export function getSumByCategory(data, category) {
   });
   return '$' + amount.toFixed(2);
 }
+
+export function getSumByType(data, type){
+    let amount = 0;
+
+    console.log('Calculating sum for type:', type);
+
+    data.forEach(item => {
+        if (item.type === type) {
+            amount += item.amount;
+        }
+    });
+    return '$' + amount.toFixed(2);
+}
