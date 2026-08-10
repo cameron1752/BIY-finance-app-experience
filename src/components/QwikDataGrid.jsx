@@ -2,6 +2,7 @@ import React, { useRef, useState, useMemo, useCallback } from 'react';
 import { DataGrid } from '@mui/x-data-grid';
 import postTransaction from '../data/DataPlacer.jsx';
 import patchTransaction from '../data/DataUpdater.jsx';
+import deleteTransaction from '../data/DataDeleter.jsx';
 import { useGlobalData } from '../data/DataContext.jsx';
 
 function normalizeSelection(newSelection) {
@@ -85,12 +86,35 @@ export default function DessertDataGrid({ rows: initialRows, columns, onSelectio
     const [dirtyRowIds, setDirtyRowIds] = useState(new Set());
 
     React.useEffect(() => {
-    if (initialRows) {
-        setGridRows(initialRows);
-    }
-}, [initialRows]);
+        if (initialRows) {
+            setGridRows(initialRows);
+        }
+    }, [initialRows]);
 
-    const handleSelectionChange = (newSelection) => {
+    const handleSelectionChange = async (newSelection) => {
+        console.log('Selection changed:', newSelection);
+
+        console.log("index of selected row: ", newSelection.ids);
+
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
+
+        try {
+            const result = await deleteTransaction(newSelection.ids, currentTab, refreshAllData);
+            console.log('Success:', result);
+        } catch (error) {
+            if (error.name === 'AbortError') {
+                console.log('Previous request safely canceled.');
+            } else {
+                console.error('Actual network error occurred:', error);
+            }
+        } finally {
+            // 4. Clean up the ref if this was the last request standing
+            if (abortControllerRef.current === controller) {
+                abortControllerRef.current = null;
+            }
+        }
+
         onSelectionChange(normalizeSelection(newSelection));
     };
 

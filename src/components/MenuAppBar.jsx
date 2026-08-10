@@ -53,10 +53,6 @@ export default function MenuAppBar() {
                 onClose={handleClose}
               >
                 <MenuItem 
-                sx={{ color: 'rgba(0, 0, 0, 0.87)' }} onClick={handleClose}>Profile</MenuItem>
-                <MenuItem 
-                sx={{ color: 'rgba(0, 0, 0, 0.87)' }} onClick={handleClose}>My account</MenuItem>
-                <MenuItem 
                 sx={{ color: 'rgba(0, 0, 0, 0.87)' }} onClick={async () => await logout()}>Logout</MenuItem>
               </Menu>
             </div>

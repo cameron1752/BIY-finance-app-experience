@@ -11,7 +11,7 @@ import Grid from '@mui/material/Grid';
 import { Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import QwikDataGrid from './components/QwikDataGrid.jsx';
-import { getCurrentBalance, getPendingBalance, getPendingBills, getPaidBills, getSumByType } from './util/HelperFunctions.jsx';
+import { getCurrentBalance, getPendingBalance, getPendingBills, getPaidBills, getSumByType, sumByCategory } from './util/HelperFunctions.jsx';
 import Landing from './landing.jsx';
 
 const theme = createTheme({
@@ -35,6 +35,12 @@ const columns = [
   { field: 'amount', headerName: 'Amount', width: 165 },
   { field: 'date', headerName: 'Date', width: 165 },
   { field: 'pending', headerName: 'Pending', width: 130 },
+]
+
+const summaryColumns = [
+  { field: 'description', headerName: 'Description', width: 250 },
+  { field: 'category', headerName: 'Category', width: 165 },
+  { field: 'amount', headerName: 'Amount', width: 165 },
 ]
 
 function TabPanel({ children, value, index, ...other }) {
@@ -92,7 +98,7 @@ function Innards() {
               <Tab label="Transactions" {...a11yProps(0)} />
               <Tab label="Bills" {...a11yProps(1)} />
               <Tab label="Income" {...a11yProps(2)} />
-              <Tab label="Settings" {...a11yProps(3)} /> {/* Fixed index mapping issue */}
+              <Tab label="Summary" {...a11yProps(3)} />
             </Tabs>
 
             {/* Tab 0: Transactions */}
@@ -105,6 +111,8 @@ function Innards() {
                 </Grid>
               </Grid>
             </TabPanel>
+
+            {/* Tab 1: Bills */}
             <TabPanel value={value} index={1}>
               <Grid container spacing={2} sx={{ padding: 3 }}>
                 <Grid key={2} size={{ xs: 36, sm: 18, md: 12 }} sx={{ display: 'flex' }}>
@@ -128,11 +136,15 @@ function Innards() {
               </Grid>
             </TabPanel>
 
-            {/* Tab 3: Settings */}
+            {/* Tab 3: Summary */}
             <TabPanel value={value} index={3}>
-              {(
-                <QwikDataGrid rows={transactionRows} columns={columns} onSelectionChange={setSelectedRows} currentTab={value} />
-              )}
+              <Grid container spacing={2} sx={{ padding: 3 }}>
+                <Grid key={2} size={{ xs: 36, sm: 18, md: 12 }} sx={{ display: 'flex' }}>
+                  {(
+                    <QwikDataGrid rows={sumByCategory(transactionRows)} columns={summaryColumns} onSelectionChange={setSelectedIncomeRows} currentTab={value} />
+                  )}
+                </Grid>
+              </Grid>
             </TabPanel>
           </Grid>
         </Container>

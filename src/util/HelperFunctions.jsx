@@ -96,3 +96,22 @@ export function getSumByType(data, type){
     });
     return '$' + amount.toFixed(2);
 }
+
+// function to calculate the sum of amounts for each category and return it back to the summary tab
+export function sumByCategory(data) {
+  const totals = data.reduce((result, item) => {
+    const category = item.category;
+    const amount = Number(item.amount) || 0;
+
+    result[category] = (result[category] || 0) + amount;
+
+    return result;
+  }, {});
+
+  return Object.entries(totals).map(([category, amount], index) => ({
+    id: index + 1,
+    description: `Total ${category}`,
+    category: category,
+    amount: amount
+  }));
+}
